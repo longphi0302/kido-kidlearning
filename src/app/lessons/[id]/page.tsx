@@ -1,7 +1,6 @@
-
 "use client"
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, use } from 'react'
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/AppSidebar"
 import { Button } from '@/components/ui/button'
@@ -28,7 +27,11 @@ import Link from 'next/link'
 import { toast } from '@/hooks/use-toast'
 import { Badge } from '@/components/ui/badge'
 
-export default function LessonDetailPage({ params }: { params: { id: string } }) {
+export default function LessonDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  // Giải nén params theo chuẩn Next.js 15 Client Component
+  const resolvedParams = use(params);
+  const lessonId = resolvedParams.id;
+
   const [lesson, setLesson] = useState<GenerateLessonOutput | null>(null)
   const [story, setStory] = useState<any>(null)
   const [loading, setLoading] = useState(true)
@@ -102,7 +105,7 @@ export default function LessonDetailPage({ params }: { params: { id: string } })
       </div>
       <div className="text-center space-y-2">
         <h2 className="text-2xl font-headline font-bold text-indigo-900">Đang khởi tạo Pipeline Tầng 5...</h2>
-        <p className="text-slate-500">Đang đọc DNA của {params.id === '1' ? 'Minh Khai' : 'bạn'} và soạn câu chuyện bài học.</p>
+        <p className="text-slate-500">Đang đọc DNA của {lessonId === '1' ? 'Minh Khai' : 'bạn'} và soạn câu chuyện bài học.</p>
       </div>
     </div>
   )
@@ -147,7 +150,7 @@ export default function LessonDetailPage({ params }: { params: { id: string } })
           </div>
           <div className="pt-4 flex flex-col gap-3">
             <Button asChild className="rounded-full h-14 bg-indigo-600 font-bold text-lg shadow-lg shadow-indigo-100 group">
-              <Link href={`/lessons/${params.id}/quiz`}>
+              <Link href={`/lessons/${lessonId}/quiz`}>
                 Làm bài luyện tập Adaptive <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
               </Link>
             </Button>
@@ -186,12 +189,12 @@ export default function LessonDetailPage({ params }: { params: { id: string } })
                    <BookOpen className="h-32 w-32" />
                 </div>
                 <div className="space-y-1 relative z-10">
-                  <Badge className="bg-white/20 text-white border-none uppercase text-[10px] mb-2">{currentSection.section_type.replace('_', ' ')}</Badge>
+                  <Badge className="bg-white/20 text-white border-none uppercase text-[10px] mb-2">{currentSection.type.replace('_', ' ')}</Badge>
                   <CardTitle className="font-headline text-3xl">
                     {currentSection.title}
                   </CardTitle>
                 </div>
-                {currentSection.section_type === 'hook' && story && (
+                {currentSection.type === 'hook' && story && (
                   <Button variant="secondary" onClick={() => setShowStory(!showStory)} className="mt-6 rounded-full bg-white/20 border-white/30 text-white hover:bg-white/40 backdrop-blur-md relative z-10 w-fit font-bold">
                     {showStory ? <><BookOpen className="h-4 w-4 mr-2" /> Quay lại bài học</> : <><Sparkles className="h-4 w-4 mr-2" /> Đọc truyện Doraemon (Cá nhân hóa)</>}
                   </Button>
@@ -199,7 +202,7 @@ export default function LessonDetailPage({ params }: { params: { id: string } })
               </CardHeader>
               
               <CardContent className="p-10 flex-1 overflow-y-auto">
-                {showStory && currentSection.section_type === 'hook' ? (
+                {showStory && currentSection.type === 'hook' ? (
                   <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
                     <div className="text-center space-y-4">
                        <h3 className="text-4xl font-headline font-bold text-indigo-900 leading-tight">{story.title}</h3>

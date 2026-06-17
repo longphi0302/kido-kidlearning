@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react'
@@ -142,7 +141,7 @@ export function StudentDashboard() {
                   </div>
                   <Progress value={65} className="h-2 bg-indigo-50" />
                 </div>
-                <Button asChild className="w-full rounded-full h-14 bg-indigo-600 shadow-lg shadow-indigo-100 font-bold text-lg group">
+                <Button asChild className="w-full rounded-full h-14 bg-indigo-600 shadow-lg shadow-indigo-100 font-bold text-lg group cursor-pointer">
                   <Link href="/lessons/1">
                     Tiếp tục học ngay <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                   </Link>
