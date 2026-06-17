@@ -1,153 +1,113 @@
 'use server';
 /**
- * @fileOverview This file implements a Genkit flow for generating personalized lessons.
- *
- * - generatePersonalizedLesson - A function that handles the personalized lesson generation process.
- * - GeneratePersonalizedLessonInput - The input type for the generatePersonalizedLesson function.
- * - GeneratePersonalizedLessonOutput - The return type for the generatePersonalizedLesson function.
+ * @fileOverview TẦNG 5 — LESSON GENERATOR (AI ENGINE)
+ * 
+ * Flow này là trái tim của việc tạo nội dung cá nhân hóa. 
+ * Nó tổng hợp dữ liệu từ:
+ * 1. Knowledge Base (T2) - Nội dung kiến thức
+ * 2. Skill Graph (T3) - Lộ trình và liên kết
+ * 3. Student Brain (T4) - DNA, sở thích và năng lực thực tế
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-const GradeLevelSchema = z.enum([
-  'Lớp 1',
-  'Lớp 2',
-  'Lớp 3',
-  'Lớp 4',
-  'Lớp 5',
-  'Lớp 6',
-  'Lớp 7',
-  'Lớp 8',
-  'Lớp 9',
+const LessonSectionTypeSchema = z.enum([
+  'hook', 
+  'concept', 
+  'example', 
+  'guided_practice', 
+  'independent_practice', 
+  'summary'
 ]);
 
-const LessonTypeSchema = z.enum(['Cơ bản', 'Nâng cao', 'Ôn tập', 'Cá nhân hóa']);
-
-const DurationMinutesSchema = z.enum(['10', '15', '20', '30', '45', '60']);
-
-const StudentLearningDNASchema = z.object({
-  visualLearning: z.boolean().describe('True if the student prefers learning through images, diagrams, colors.'),
-  auditoryLearning: z.boolean().describe('True if the student prefers learning through explanations, sounds.'),
-  readingLearning: z.boolean().describe('True if the student prefers learning through text, notes.'),
-  kinestheticLearning: z.boolean().describe('True if the student prefers learning through hands-on activities, interaction.'),
-  lovesStories: z.boolean().describe('True if the student loves stories.'),
-  lovesChallenges: z.boolean().describe('True if the student loves challenges and competition.'),
-  lovesGames: z.boolean().describe('True if the student loves gamified learning.'),
-  lovesCollaboration: z.boolean().describe('True if the student loves learning with peers.'),
-  favoriteCharacter: z.string().optional().describe('The student\'s favorite character, if any, for personalization.'),
-  favoriteTopics: z.array(z.string()).optional().describe('A list of student\'s favorite topics.'),
+const GenerateLessonInputSchema = z.object({
+  skillId: z.string().describe('ID của kỹ năng cần dạy từ Skill Graph'),
+  studentId: z.string().optional().describe('ID học sinh để cá nhân hóa'),
+  lessonType: z.enum(['new_concept', 'practice', 'review', 'challenge']).default('new_concept'),
+  targetDuration: z.number().int().describe('Thời lượng mục tiêu (phút)'),
+  
+  // Context được cung cấp từ các tầng trước (T2, T3, T4)
+  knowledgeContext: z.array(z.any()).describe('Dữ liệu từ Knowledge Base (T2)'),
+  skillContext: z.any().describe('Dữ liệu từ Skill Graph (T3)'),
+  studentBrain: z.any().optional().describe('Dữ liệu từ Student Brain (T4)')
 });
 
-const StudentBrainSchema = z.object({
-  strongSkills: z.array(z.string()).describe('A list of skills the student has mastered.'),
-  weakSkills: z.array(z.string()).describe('A list of skills the student struggles with.'),
-  commonMistakes: z.array(z.string()).describe('A list of common mistakes the student makes.'),
-  learningPace: z.enum(['fast', 'average', 'slow']).describe('The student\'s learning pace.'),
-  recentQuizPerformance: z.array(z.object({
-    topic: z.string().describe('The topic of the quiz.'),
-    score: z.number().describe('The score received in the quiz (0-100).'),
-  })).optional().describe('Recent quiz performance data.'),
+export type GenerateLessonInput = z.infer<typeof GenerateLessonInputSchema>;
+
+const LessonSectionSchema = z.object({
+  type: LessonSectionTypeSchema,
+  order: z.number().int(),
+  title: z.string(),
+  content: z.string().describe('Nội dung Markdown hỗ trợ hình ảnh [IMAGE_REF]'),
+  estimatedMinutes: z.number(),
+  exercises: z.array(z.string()).optional().describe('Danh sách ID bài tập liên kết')
 });
 
-const GeneratePersonalizedLessonInputSchema = z.object({
-  topic: z.string().describe('The subject or skill the lesson should cover.'),
-  gradeLevel: GradeLevelSchema.describe('The student\'s current grade level.'),
-  lessonType: LessonTypeSchema.describe('The type of lesson to generate.'),
-  durationMinutes: DurationMinutesSchema.describe('The desired duration of the lesson in minutes.'),
-  studentLearningDNA: StudentLearningDNASchema.describe('The student\'s learning preferences and style.'),
-  studentBrain: StudentBrainSchema.describe('The student\'s current knowledge state, strengths, and weaknesses.'),
-});
-export type GeneratePersonalizedLessonInput = z.infer<typeof GeneratePersonalizedLessonInputSchema>;
-
-const GeneratePersonalizedLessonOutputSchema = z.object({
-  title: z.string().describe('The title of the lesson.'),
-  hook: z.string().describe('An engaging opening for the lesson, personalized to the student.'),
-  conceptsIntroduced: z.array(z.object({
-    name: z.string().describe('The name of the concept.'),
-    explanation: z.string().describe('A detailed explanation of the concept.'),
-    visualAidDescription: z.string().optional().describe('A description for a visual aid, if applicable. E.g., A diagram showing the parts of a plant, An animated GIF demonstrating addition.'),
-  })).describe('Key concepts introduced in the lesson.'),
-  examples: z.array(z.object({
-    description: z.string().describe('Description of the example problem.'),
-    solution: z.string().describe('Step-by-step solution to the example.'),
-  })).describe('Illustrative examples with solutions.'),
-  guidedPractice: z.array(z.object({
-    question: z.string().describe('The guided practice question.'),
-    hint: z.string().optional().describe('A hint for the question.'),
-  })).describe('Practice questions with step-by-step guidance.'),
-  independentPractice: z.array(z.object({
-    question: z.string().describe('The independent practice question.'),
-    answer: z.string().describe('The correct answer to the question.'),
-  })).describe('Practice questions without guidance.'),
-  summary: z.string().describe('A concluding summary of the lesson, linking to old knowledge and suggesting next steps.'),
-  estimatedTimeMinutes: z.number().describe('The estimated time to complete the lesson in minutes.'),
-});
-export type GeneratePersonalizedLessonOutput = z.infer<typeof GeneratePersonalizedLessonOutputSchema>;
-
-const generateLessonPrompt = ai.definePrompt({
-  name: 'generatePersonalizedLessonPrompt',
-  input: { schema: GeneratePersonalizedLessonInputSchema },
-  output: { schema: GeneratePersonalizedLessonOutputSchema },
-  prompt: `You are an AI-powered expert educator specializing in creating highly personalized and engaging lessons for students. Your goal is to design a lesson plan that is perfectly tailored to the student's learning style, current knowledge, and preferences. You must make the lesson effective, engaging, and easy to understand.
-Use the provided 'Student Learning DNA' to adapt the presentation style (e.g., more visuals, stories, hands-on activities).
-Use the 'Student Brain' to focus on weak skills, reinforce strong ones, and explicitly address common mistakes. Adjust complexity based on learning pace.
-The lesson should be structured according to the output schema.
-The language should be appropriate for a student of {{gradeLevel}}. Please ensure all explanations and examples are suitable for this age group.
-
----
-**Student Information:**
-
-**Learning DNA:**
-Visual Learner: {{studentLearningDNA.visualLearning}}
-Auditory Learner: {{studentLearningDNA.auditoryLearning}}
-Reading Learner: {{studentLearningDNA.readingLearning}}
-Kinesthetic Learner: {{studentLearningDNA.kinestheticLearning}}
-Loves Stories: {{studentLearningDNA.lovesStories}}
-Loves Challenges: {{studentLearningDNA.lovesChallenges}}
-Loves Gamified: {{studentLearningDNA.lovesGames}}
-Loves Collaboration: {{studentLearningDNA.lovesCollaboration}}
-{{#if studentLearningDNA.favoriteCharacter}}Favorite Character: {{studentLearningDNA.favoriteCharacter}}{{/if}}
-{{#if studentLearningDNA.favoriteTopics}}Favorite Topics: {{studentLearningDNA.favoriteTopics}}{{/if}}
-
-**Student Brain:**
-Strong Skills: {{studentBrain.strongSkills}}
-Weak Skills: {{studentBrain.weakSkills}}
-Common Mistakes: {{studentBrain.commonMistakes}}
-Learning Pace: {{studentBrain.learningPace}}
-{{#if studentBrain.recentQuizPerformance}}
-Recent Quiz Performance:
-{{#each studentBrain.recentQuizPerformance}}
-- Topic: {{this.topic}}, Score: {{this.score}}
-{{/each}}
-{{/if}}
-
----
-**Lesson Guidelines:**
-- Create a personalized lesson for a student on the topic of '{{topic}}'.
-- The desired lesson type is '{{lessonType}}' and should last approximately '{{durationMinutes}}' minutes. The 'estimatedTimeMinutes' in the output must match this exactly.
-- For `hook`, make it highly engaging and use student's `favoriteCharacter` or `lovesStories` preference if applicable.
-- For `conceptsIntroduced`, if `studentLearningDNA.visualLearning` is true, ensure to include a descriptive `visualAidDescription` for each concept.
-- If `studentLearningDNA.kinestheticLearning` is true, emphasize more interactive elements in `guidedPractice` and `independentPractice` questions.
-- If `studentBrain.weakSkills` or `studentBrain.commonMistakes` relate to the `topic`, explicitly address them with clear explanations and targeted practice.
-- The `examples` and `practice` questions should be tailored to the `gradeLevel` and `learningPace` (e.g., more complex for 'fast' learners, simpler for 'slow' learners).
-- The `summary` should reinforce key takeaways and suggest logical next steps or related topics. If `studentLearningDNA.lovesChallenges` is true, conclude with a suggestion for a relevant challenge.
-
-Please generate the lesson plan strictly following the JSON schema provided in the output description.`,
+const GenerateLessonOutputSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  subject: z.string(),
+  grade: z.number().int(),
+  sections: z.array(LessonSectionSchema),
+  metadata: z.object({
+    dnaUsed: z.string().optional(),
+    characterUsed: z.string().optional(),
+    topicUsed: z.string().optional()
+  })
 });
 
-const generatePersonalizedLessonFlow = ai.defineFlow(
-  {
-    name: 'generatePersonalizedLessonFlow',
-    inputSchema: GeneratePersonalizedLessonInputSchema,
-    outputSchema: GeneratePersonalizedLessonOutputSchema,
-  },
-  async (input) => {
-    const { output } = await generateLessonPrompt(input);
-    return output!;
-  },
-);
+export type GenerateLessonOutput = z.infer<typeof GenerateLessonOutputSchema>;
 
-export async function generatePersonalizedLesson(input: GeneratePersonalizedLessonInput): Promise<GeneratePersonalizedLessonOutput> {
+export async function generatePersonalizedLesson(input: GenerateLessonInput): Promise<GenerateLessonOutput> {
   return generatePersonalizedLessonFlow(input);
 }
+
+const lessonPrompt = ai.definePrompt({
+  name: 'lessonGeneratorPrompt',
+  input: { schema: GenerateLessonInputSchema },
+  output: { schema: GenerateLessonOutputSchema },
+  prompt: `Bạn là Hệ thống Kiến tạo Bài học Cá nhân hóa tại Kiddio. Nhiệm vụ của bạn là tạo một bài học học tập sâu sắc và hấp dẫn.
+
+DỮ LIỆU ĐẦU VÀO:
+- Kỹ năng mục tiêu: {{{skillContext.name}}}
+- Loại bài học: {{lessonType}}
+- Thời lượng: {{targetDuration}} phút
+- Đơn vị kiến thức (T2): {{#each knowledgeContext}}- [{{type}}] {{name}}: {{content}}
+{{/each}}
+- Lộ trình kỹ năng (T3): Tiền đề là {{{skillContext.prerequisites}}}, Mở khóa tiếp theo là {{{skillContext.unlocks}}}
+
+{{#if studentBrain}}
+THÔNG TIN HỌC SINH (T4):
+- DNA: {{studentBrain.dna.dna_type}} (Visual: {{studentBrain.dna.visual}}, Stories: {{studentBrain.dna.loves_stories}})
+- Sở thích: Nhân vật {{studentBrain.preferences.favorite_character}}, Chủ đề {{studentBrain.preferences.favorite_topics}}
+- Năng lực: Trình độ hiện tại {{studentBrain.skill_mastery.score}}, Các lỗi hay gặp: {{studentBrain.error_patterns}}
+{{/if}}
+
+YÊU CẦU CẤU TRÚC (Bắt buộc 6 phần):
+1. HOOK (5-10%): Sử dụng Storytelling dựa trên sở thích học sinh (nhân vật, chủ đề) để tạo tò mò.
+2. CONCEPT INTRODUCTION (20-25%): Giải thích khái niệm dựa trên dữ liệu T2. Nếu DNA Visual cao, hãy mô tả hình ảnh sinh động.
+3. WORKED EXAMPLES (20-25%): Trình bày các ví dụ từ dễ đến khó. Gắn bối cảnh vào sở thích học sinh.
+4. GUIDED PRACTICE (20-25%): Đưa ra các bài tập có gợi ý (hints) từng bước.
+5. INDEPENDENT PRACTICE (15-20%): Các bài tập tự luyện không có gợi ý để đánh giá năng lực.
+6. SUMMARY (5-10%): Chốt lại kiến thức và preview kỹ năng sẽ mở khóa tiếp theo.
+
+Ngôn ngữ: Tiếng Việt, phù hợp với độ tuổi học sinh.
+Output: Trả về JSON đúng cấu trúc Schema.`,
+});
+
+export const generatePersonalizedLessonFlow = ai.defineFlow(
+  {
+    name: 'generatePersonalizedLessonFlow',
+    inputSchema: GenerateLessonInputSchema,
+    outputSchema: GenerateLessonOutputSchema,
+  },
+  async (input) => {
+    const { output } = await lessonPrompt(input, { model: 'googleai/gemini-1.5-pro' });
+    if (!output) throw new Error('AI không thể tạo bài học.');
+    return {
+      ...output,
+      id: Math.random().toString(36).substring(7)
+    };
+  }
+);
