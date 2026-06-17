@@ -298,7 +298,7 @@ function IngestionFormContent() {
                         <SelectValue placeholder="Chọn lớp" />
                       </SelectTrigger>
                       <SelectContent className="rounded-2xl">
-                        {grades.map(g => <SelectItem key(g) value={g.toString()}>Lớp {g}</SelectItem>)}
+                        {grades.map(g => <SelectItem key={g} value={g.toString()}>Lớp {g}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
@@ -369,7 +369,6 @@ function IngestionFormContent() {
                   </div>
                 </TabsContent>
 
-                {/* Other tabs remain similar with professional UI */}
                 <TabsContent value="pdf" className="mt-0 animate-in fade-in">
                   <div className="border-2 border-dashed border-indigo-100 rounded-[32px] p-16 text-center space-y-5 bg-indigo-50/10 hover:bg-indigo-50/30 transition-all cursor-pointer group">
                     <div className="h-20 w-20 bg-white rounded-[24px] flex items-center justify-center mx-auto shadow-sm group-hover:scale-110 transition-transform">
