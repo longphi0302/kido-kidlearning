@@ -6,8 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Progress } from '@/components/ui/progress'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Flame, Trophy, Star, BookOpen, Brain, ArrowRight, Zap, Target, MousePointer2 } from 'lucide-react'
+import { Flame, Trophy, Star, BookOpen, Brain, ArrowRight, Zap, Target, MousePointer2, Sparkles } from 'lucide-react'
 import { StateWrapper } from '@/components/shared/StateWrapper'
+import Link from 'next/link'
 
 export function StudentDashboard() {
   const [loading, setLoading] = useState(true)
@@ -45,7 +46,7 @@ export function StudentDashboard() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-3xl font-headline font-bold text-indigo-900">Chào mừng trở lại, {studentBrain.name}! 👋</h1>
-          <p className="text-slate-500">Bạn đang học rất tốt. Duy trì phong độ nhé!</p>
+          <p className="text-slate-500">Kiddio đã chuẩn bị bài học mới dựa trên DNA của bạn.</p>
         </div>
         <div className="flex gap-3">
           <Badge variant="secondary" className="px-4 py-2 rounded-full flex items-center gap-2 bg-orange-50 text-orange-600 border-orange-100 shadow-sm">
@@ -62,22 +63,23 @@ export function StudentDashboard() {
       <StateWrapper state={loading ? 'loading' : 'loaded'}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           
-          {/* Section: Learning DNA & Focus */}
           <div className="space-y-6">
-            <Card className="border-none shadow-xl shadow-indigo-100/50 bg-indigo-600 text-white overflow-hidden relative">
-              <div className="absolute top-0 right-0 p-4 opacity-10">
+            <Card className="border-none shadow-xl shadow-indigo-100/50 bg-indigo-600 text-white overflow-hidden relative group cursor-help">
+              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform">
                 <Brain className="h-24 w-24" />
               </div>
               <CardHeader>
-                <CardDescription className="text-indigo-100 font-bold uppercase tracking-wider text-[10px]">Learning DNA</CardDescription>
-                <CardTitle className="font-headline text-2xl">{studentBrain.dna.type}</CardTitle>
+                <CardDescription className="text-indigo-100 font-bold uppercase tracking-wider text-[10px]">Learning DNA (Tầng 4)</CardDescription>
+                <CardTitle className="font-headline text-2xl flex items-center gap-2">
+                   {studentBrain.dna.type} <Sparkles className="h-5 w-5 text-amber-300" />
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-indigo-50 leading-relaxed">
-                  Bạn học tốt nhất qua <b>hình ảnh</b> và các <b>câu chuyện</b> sinh động.
+                  Bạn học tốt nhất qua <b>hình ảnh</b> và các <b>câu chuyện</b>. Kiddio sẽ ưu tiên kể chuyện cho bạn.
                 </p>
-                <div className="flex gap-2">
-                  <Badge className="bg-white/20 hover:bg-white/30 border-none text-white text-[10px]">Visual High</Badge>
+                <div className="flex flex-wrap gap-2">
+                  <Badge className="bg-white/20 hover:bg-white/30 border-none text-white text-[10px]">Visual 85%</Badge>
                   <Badge className="bg-white/20 hover:bg-white/30 border-none text-white text-[10px]">Story Lover</Badge>
                 </div>
               </CardContent>
@@ -85,7 +87,7 @@ export function StudentDashboard() {
 
             <Card className="border-none shadow-sm bg-white">
               <CardHeader>
-                <CardTitle className="font-headline text-lg flex items-center gap-2">
+                <CardTitle className="font-headline text-lg flex items-center gap-2 text-slate-800">
                   <Target className="h-5 w-5 text-indigo-600" /> Mục tiêu hàng ngày
                 </CardTitle>
               </CardHeader>
@@ -111,14 +113,13 @@ export function StudentDashboard() {
             </Card>
           </div>
 
-          {/* Section: Main Task & Mastery Map */}
           <div className="lg:col-span-2 space-y-6">
             <Card className="border-none shadow-xl shadow-indigo-100/50 bg-white group overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
-                  <CardTitle className="font-headline text-2xl">Bài học tiếp theo</CardTitle>
-                  <CardDescription>Dựa trên lộ trình cá nhân hóa của bạn</CardDescription>
+                  <CardTitle className="font-headline text-2xl">Đề xuất từ Pipeline (Tầng 5)</CardTitle>
+                  <CardDescription>Dựa trên lỗ hổng kiến thức hiện tại của bạn</CardDescription>
                 </div>
                 <div className="h-14 w-14 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600">
                   <BookOpen className="h-8 w-8" />
@@ -130,8 +131,8 @@ export function StudentDashboard() {
                      <h3 className="text-xl font-bold text-slate-800">So sánh phân số cơ bản</h3>
                      <p className="text-sm text-slate-500">Môn: Toán học • Lớp 3 • 15 phút</p>
                    </div>
-                   <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-none px-3 py-1 font-bold">
-                     Đang học
+                   <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-none px-3 py-1 font-bold animate-pulse">
+                     NÊN HỌC NGAY
                    </Badge>
                 </div>
                 <div className="space-y-2">
@@ -141,8 +142,10 @@ export function StudentDashboard() {
                   </div>
                   <Progress value={65} className="h-2 bg-indigo-50" />
                 </div>
-                <Button className="w-full rounded-full h-14 bg-indigo-600 shadow-lg shadow-indigo-100 font-bold text-lg group">
-                  Tiếp tục học ngay <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                <Button asChild className="w-full rounded-full h-14 bg-indigo-600 shadow-lg shadow-indigo-100 font-bold text-lg group">
+                  <Link href="/lessons/1">
+                    Tiếp tục học ngay <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                  </Link>
                 </Button>
               </CardContent>
             </Card>
@@ -151,14 +154,14 @@ export function StudentDashboard() {
                <Card className="border-none shadow-sm bg-white">
                  <CardHeader className="pb-2">
                    <CardTitle className="text-sm font-headline text-slate-500 flex items-center gap-2">
-                     <Brain className="h-4 w-4 text-purple-600" /> Bản đồ trí tuệ
+                     <Brain className="h-4 w-4 text-purple-600" /> Bản đồ trí tuệ (Tầng 3)
                    </CardTitle>
                  </CardHeader>
                  <CardContent className="space-y-4">
                    {studentBrain.mastery.map((m, i) => (
                      <div key={i} className="flex items-center justify-between">
                        <span className="text-sm font-medium text-slate-700">{m.skill}</span>
-                       <Badge className={`border-none text-[9px] uppercase font-bold ${
+                       <Badge className={`border-none text-[9px] uppercase font-bold px-2 py-0.5 ${
                          m.status === 'mastered' ? 'bg-emerald-50 text-emerald-600' :
                          m.status === 'learning' ? 'bg-amber-50 text-amber-600' :
                          'bg-slate-50 text-slate-400'
@@ -177,18 +180,18 @@ export function StudentDashboard() {
                    </CardTitle>
                  </CardHeader>
                  <CardContent className="space-y-3">
-                    <div className="p-3 bg-slate-50 rounded-xl flex items-center gap-3 group cursor-pointer hover:bg-indigo-50 transition-colors">
+                    <Link href="/flashcards" className="p-3 bg-slate-50 rounded-xl flex items-center gap-3 group cursor-pointer hover:bg-indigo-50 transition-colors">
                       <div className="h-8 w-8 rounded-lg bg-white flex items-center justify-center shadow-sm">
                          <Trophy className="h-4 w-4 text-amber-500" />
                       </div>
                       <span className="text-xs font-bold text-slate-700">Giải 5 câu đố Flashcard</span>
-                    </div>
-                    <div className="p-3 bg-slate-50 rounded-xl flex items-center gap-3 group cursor-pointer hover:bg-indigo-50 transition-colors">
+                    </Link>
+                    <Link href="/tutor" className="p-3 bg-slate-50 rounded-xl flex items-center gap-3 group cursor-pointer hover:bg-indigo-50 transition-colors">
                       <div className="h-8 w-8 rounded-lg bg-white flex items-center justify-center shadow-sm">
                          <MousePointer2 className="h-4 w-4 text-indigo-500" />
                       </div>
-                      <span className="text-xs font-bold text-slate-700">Hỏi Kiddio 1 câu hỏi</span>
-                    </div>
+                      <span className="text-xs font-bold text-slate-700">Hỏi Kiddio về Phân số</span>
+                    </Link>
                  </CardContent>
                </Card>
             </div>
