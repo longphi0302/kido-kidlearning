@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from 'react'
@@ -85,14 +84,8 @@ export default function FlashcardsPage() {
               </div>
             </div>
           </main>
-        </div>
+        </SidebarInset>
       </div>
-      <style jsx global>{`
-        .perspective-1000 { perspective: 1000px; }
-        .preserve-3d { transform-style: preserve-3d; }
-        .backface-hidden { backface-visibility: hidden; }
-        .rotate-y-180 { transform: rotateY(180deg); }
-      `}</style>
     </SidebarProvider>
   )
 }
