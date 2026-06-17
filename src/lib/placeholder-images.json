@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-student",
+      "description": "Student using a tablet for learning",
+      "imageUrl": "https://picsum.photos/seed/kiddio1/1200/800",
+      "imageHint": "student tablet"
+    },
+    {
+      "id": "math-icon",
+      "description": "Mathematics subject icon",
+      "imageUrl": "https://picsum.photos/seed/math/200/200",
+      "imageHint": "mathematics calculation"
+    },
+    {
+      "id": "science-icon",
+      "description": "Science subject icon",
+      "imageUrl": "https://picsum.photos/seed/science/200/200",
+      "imageHint": "science laboratory"
+    },
+    {
+      "id": "literacy-icon",
+      "description": "Literacy subject icon",
+      "imageUrl": "https://picsum.photos/seed/books/200/200",
+      "imageHint": "books reading"
+    },
+    {
+      "id": "avatar-boy",
+      "description": "Boy student avatar",
+      "imageUrl": "https://picsum.photos/seed/boy/150/150",
+      "imageHint": "boy avatar"
+    },
+    {
+      "id": "avatar-girl",
+      "description": "Girl student avatar",
+      "imageUrl": "https://picsum.photos/seed/girl/150/150",
+      "imageHint": "girl avatar"
+    }
+  ]
 }
