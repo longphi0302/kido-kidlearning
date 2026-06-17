@@ -17,7 +17,13 @@ import {
   PieChart,
   Database,
   Network,
-  Settings2
+  Settings2,
+  ShieldCheck,
+  HeartHandshake,
+  Cpu,
+  TrendingUp,
+  Activity,
+  MessageCircle
 } from "lucide-react"
 
 import {
@@ -55,9 +61,39 @@ export function AppSidebar({ role = "student" }: { role?: "student" | "teacher" 
     { title: "Kho tri thức (T2)", icon: Database, url: "/teacher/knowledge-base" },
     { title: "Bản đồ kỹ năng (T3)", icon: Network, url: "/teacher/skill-graph" },
     { title: "Báo cáo & Phân tích", icon: PieChart, url: "/teacher/analytics" },
+    { title: "Soạn giáo án AI", icon: FilePlus2, url: "/teacher/lesson-planner" },
   ]
 
-  const menuItems = role === "teacher" ? teacherItems : studentItems
+  const parentItems = [
+    { title: "Dashboard Phụ huynh", icon: HeartHandshake, url: "/parent" },
+    { title: "Tiến độ của con", icon: TrendingUp, url: "/parent/progress" },
+    { title: "Báo cáo học tập", icon: PieChart, url: "/parent/reports" },
+    { title: "Liên hệ giáo viên", icon: MessageCircle, url: "/parent/contact" },
+  ]
+
+  const adminItems = [
+    { title: "Hệ thống Quản trị", icon: ShieldCheck, url: "/admin" },
+    { title: "Giám sát AI", icon: Cpu, url: "/admin/ai-monitor" },
+    { title: "Quản lý Người dùng", icon: Users, url: "/admin/users" },
+    { title: "Dữ liệu & Tài nguyên", icon: Database, url: "/admin/resources" },
+    { title: "Cấu hình Log", icon: Activity, url: "/admin/logs" },
+    { title: "Cài đặt chung", icon: Settings, url: "/admin/settings" },
+  ]
+
+  const menuMap = {
+    student: studentItems,
+    teacher: teacherItems,
+    parent: parentItems,
+    admin: adminItems
+  }
+
+  const menuItems = menuMap[role] || studentItems
+  const roleLabels = {
+    student: "Học sinh",
+    teacher: "Giáo viên",
+    parent: "Phụ huynh",
+    admin: "Quản trị viên"
+  }
 
   return (
     <Sidebar variant="inset" collapsible="icon">
@@ -73,7 +109,7 @@ export function AppSidebar({ role = "student" }: { role?: "student" | "teacher" 
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="px-4">Menu Chính</SidebarGroupLabel>
+          <SidebarGroupLabel className="px-4">Menu Chính ({roleLabels[role]})</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {menuItems.map((item) => (
@@ -91,18 +127,17 @@ export function AppSidebar({ role = "student" }: { role?: "student" | "teacher" 
         </SidebarGroup>
 
         <SidebarGroup className="mt-auto">
-          <SidebarGroupLabel className="px-4">Cài đặt</SidebarGroupLabel>
+          <SidebarGroupLabel className="px-4">Hỗ trợ</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={pathname === "/settings"}>
                   <Link href="/settings">
                     <Settings2 />
-                    <span>Cấu hình AI</span>
+                    <span>Cấu hình & Cài đặt</span>
                   </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
+                </SidebarMenuItem>
+              </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
@@ -111,11 +146,11 @@ export function AppSidebar({ role = "student" }: { role?: "student" | "teacher" 
           <div className="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center">
             <span className="text-indigo-700 text-xs font-bold">{role[0].toUpperCase()}</span>
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col overflow-hidden">
             <span className="text-sm font-semibold truncate max-w-[120px]">
-              {role === "teacher" ? "Thầy Nguyễn" : "Minh Khai"}
+              {role === "teacher" ? "Thầy Nguyễn" : role === "admin" ? "Admin Kiddio" : role === "parent" ? "Phụ huynh Minh Khai" : "Minh Khai"}
             </span>
-            <span className="text-xs text-muted-foreground capitalize">{role === "teacher" ? "Giáo viên" : "Học sinh"}</span>
+            <span className="text-xs text-muted-foreground capitalize">{roleLabels[role]}</span>
           </div>
         </div>
       </SidebarFooter>
