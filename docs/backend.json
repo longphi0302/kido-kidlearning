@@ -59,8 +59,7 @@
         "from_type": { "type": "string", "enum": ["knowledge_unit", "skill"] },
         "to_type": { "type": "string", "enum": ["knowledge_unit", "skill"] },
         "relation_type": { "type": "string", "enum": ["prerequisite", "part_of", "related_to", "leads_to", "example_of"] },
-        "confidence": { "type": "number" },
-        "created_by": { "type": "string", "enum": ["ai_generated", "teacher_edited"] }
+        "confidence": { "type": "number" }
       }
     },
     "Skill": {
@@ -76,6 +75,49 @@
         "mastery_threshold": { "type": "number" },
         "prerequisite_skill_ids": { "type": "array", "items": { "type": "string" } }
       }
+    },
+    "StudentProfile": {
+      "title": "Student Profile",
+      "description": "Bộ não học tập và DNA của học sinh (Tầng 4).",
+      "type": "object",
+      "properties": {
+        "student_id": { "type": "string" },
+        "skill_mastery": {
+          "type": "object",
+          "description": "Bản đồ thành thạo kỹ năng."
+        },
+        "dna": {
+          "type": "object",
+          "properties": {
+            "visual": { "type": "number" },
+            "auditory": { "type": "number" },
+            "reading": { "type": "number" },
+            "kinesthetic": { "type": "number" },
+            "loves_stories": { "type": "number" },
+            "loves_challenges": { "type": "number" },
+            "loves_games": { "type": "number" },
+            "loves_collaboration": { "type": "number" },
+            "dna_type": { "type": "string" }
+          }
+        },
+        "preferences": {
+          "type": "object",
+          "properties": {
+            "favorite_topics": { "type": "array", "items": { "type": "string" } },
+            "favorite_character": { "type": "string" },
+            "preferred_session_length": { "type": "string", "enum": ["short", "medium", "long"] }
+          }
+        },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "total_study_minutes": { "type": "integer" },
+            "current_streak": { "type": "integer" },
+            "total_xp": { "type": "integer" },
+            "current_level": { "type": "string" }
+          }
+        }
+      }
     }
   },
   "auth": {
@@ -85,6 +127,7 @@
     "/raw_contents/{contentId}": { "schema": "RawContent", "description": "Raw Content Store" },
     "/knowledge_units/{unitId}": { "schema": "KnowledgeUnit", "description": "Knowledge Base" },
     "/graph_edges/{edgeId}": { "schema": "GraphEdge", "description": "Graph Store" },
-    "/skills/{skillId}": { "schema": "Skill", "description": "Skill Graph Store" }
+    "/skills/{skillId}": { "schema": "Skill", "description": "Skill Graph Store" },
+    "/student_profiles/{studentId}": { "schema": "StudentProfile", "description": "Student Brain & DNA Store" }
   }
 }
