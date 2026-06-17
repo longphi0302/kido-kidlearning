@@ -15,7 +15,8 @@ import {
   History,
   FilePlus2,
   PieChart,
-  Database
+  Database,
+  Network
 } from "lucide-react"
 
 import {
@@ -50,6 +51,7 @@ export function AppSidebar({ role = "student" }: { role?: "student" | "teacher" 
     { title: "My Classes", icon: Users, url: "/teacher/classes" },
     { title: "Content Hub", icon: Library, url: "/teacher/content" },
     { title: "Knowledge Base", icon: Database, url: "/teacher/knowledge-base" },
+    { title: "Skill Graph", icon: Network, url: "/teacher/skill-graph" },
     { title: "New Material", icon: FilePlus2, url: "/teacher/ingestion" },
     { title: "Analytics", icon: PieChart, url: "/teacher/analytics" },
   ]

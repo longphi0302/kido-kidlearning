@@ -14,7 +14,6 @@
         "document_type": { "type": "string", "enum": ["textbook", "exercise", "teacher_material", "exam", "homework"] },
         "uploaded_by": { "type": "string" },
         "uploaded_at": { "type": "string", "format": "date-time" },
-        "source_url": { "type": "string" },
         "segments": {
           "type": "array",
           "items": {
@@ -22,25 +21,15 @@
             "properties": {
               "segment_id": { "type": "string" },
               "order": { "type": "integer" },
-              "heading_level": { "type": "integer" },
               "heading_text": { "type": "string" },
-              "content": { "type": "string" },
-              "page_number": { "type": "integer" },
-              "timestamp_start": { "type": "string" },
-              "timestamp_end": { "type": "string" },
-              "ocr_confidence": { "type": "number" },
-              "is_exercise_section": { "type": "boolean" }
+              "content": { "type": "string" }
             }
           }
         },
         "ingestion_status": { "type": "string", "enum": ["pending", "processing", "completed", "failed"] },
-        "ingestion_error": { "type": "string" },
-        "word_count": { "type": "integer" },
-        "segment_count": { "type": "integer" },
         "extraction_status": { "type": "string", "enum": ["not_started", "queued", "processing", "completed"] },
         "knowledge_unit_count": { "type": "integer" }
-      },
-      "required": ["source_type", "subject", "grade", "document_name"]
+      }
     },
     "KnowledgeUnit": {
       "title": "Knowledge Unit",
@@ -53,21 +42,39 @@
         "content": { "type": "string" },
         "subject": { "type": "string" },
         "grade": { "type": "integer" },
-        "grade_range": { "type": "array", "items": { "type": "integer" } },
         "difficulty": { "type": "integer" },
         "tags": { "type": "array", "items": { "type": "string" } },
-        "source_segment_ids": { "type": "array", "items": { "type": "string" } },
-        "source_excerpt": { "type": "string" },
-        "confidence": { "type": "number" },
         "review_status": { "type": "string", "enum": ["ai_generated", "teacher_approved", "teacher_edited", "flagged"] },
-        "reviewed_by": { "type": "string" },
-        "reviewed_at": { "type": "string", "format": "date-time" },
-        "source_count": { "type": "integer" },
-        "skill_id": { "type": "string" },
-        "prerequisite_concept_ids": { "type": "array", "items": { "type": "string" } },
-        "related_concept_ids": { "type": "array", "items": { "type": "string" } },
-        "created_at": { "type": "string", "format": "date-time" },
-        "updated_at": { "type": "string", "format": "date-time" }
+        "skill_id": { "type": "string" }
+      }
+    },
+    "GraphEdge": {
+      "title": "Graph Edge",
+      "description": "Cạnh biểu diễn quan hệ giữa hai thực thể trong Graph (Tầng 3).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "from_id": { "type": "string" },
+        "to_id": { "type": "string" },
+        "from_type": { "type": "string", "enum": ["knowledge_unit", "skill"] },
+        "to_type": { "type": "string", "enum": ["knowledge_unit", "skill"] },
+        "relation_type": { "type": "string", "enum": ["prerequisite", "part_of", "related_to", "leads_to", "example_of"] },
+        "confidence": { "type": "number" },
+        "created_by": { "type": "string", "enum": ["ai_generated", "teacher_edited"] }
+      }
+    },
+    "Skill": {
+      "title": "Skill",
+      "description": "Kỹ năng đo lường được trong Skill Graph (Tầng 3).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "subject": { "type": "string" },
+        "grade": { "type": "integer" },
+        "difficulty": { "type": "integer" },
+        "mastery_threshold": { "type": "number" },
+        "prerequisite_skill_ids": { "type": "array", "items": { "type": "string" } }
       }
     }
   },
@@ -75,13 +82,9 @@
     "providers": ["google.com", "password"]
   },
   "firestore": {
-    "/raw_contents/{contentId}": {
-      "schema": "RawContent",
-      "description": "Kho lưu trữ tài liệu thô đã chuẩn hóa."
-    },
-    "/knowledge_units/{unitId}": {
-      "schema": "KnowledgeUnit",
-      "description": "Kho đơn vị kiến thức AI trích xuất."
-    }
+    "/raw_contents/{contentId}": { "schema": "RawContent", "description": "Raw Content Store" },
+    "/knowledge_units/{unitId}": { "schema": "KnowledgeUnit", "description": "Knowledge Base" },
+    "/graph_edges/{edgeId}": { "schema": "GraphEdge", "description": "Graph Store" },
+    "/skills/{skillId}": { "schema": "Skill", "description": "Skill Graph Store" }
   }
 }
