@@ -7,7 +7,7 @@ import { AppSidebar } from "@/components/layout/AppSidebar"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { FileText, Search, CheckCircle2, Clock, MoreVertical, Trash2, RefreshCw, Eye, Layers } from 'lucide-react'
+import { FileText, Search, CheckCircle2, Clock, MoreVertical, Trash2, RefreshCw, Eye, Layers, FileType } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import Link from 'next/link'
@@ -63,14 +63,14 @@ export default function ContentHubPage() {
           <main className="p-6 space-y-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-headline font-bold text-slate-900">Quản lý Pipeline</h2>
+                <h2 className="text-2xl font-headline font-bold text-slate-900">Quản lý Tài liệu thô</h2>
                 <p className="text-slate-500">Theo dõi luồng dữ liệu từ Ingestion đến Knowledge Extraction.</p>
               </div>
               <div className="flex gap-3">
                 <Button variant="outline" className="rounded-full border-indigo-100 text-indigo-600">
                   <RefreshCw className="h-4 w-4 mr-2" /> Làm mới
                 </Button>
-                <Button asChild className="rounded-full bg-indigo-600 shadow-lg shadow-indigo-100">
+                <Button asChild className="rounded-full bg-indigo-600 shadow-xl shadow-indigo-100 font-bold px-6">
                   <Link href="/teacher/ingestion">+ Nhập nội dung mới</Link>
                 </Button>
               </div>
@@ -107,21 +107,23 @@ export default function ContentHubPage() {
             </div>
 
             <div className="relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-              <Input placeholder="Tìm kiếm tài liệu thô..." className="pl-10 rounded-xl h-12 bg-white border-slate-100 focus:ring-indigo-500" />
+              <Search className="absolute left-3 top-3.5 h-5 w-5 text-slate-400" />
+              <Input placeholder="Tìm kiếm tài liệu thô..." className="pl-11 rounded-xl h-12 bg-white border-slate-100 focus:ring-indigo-500" />
             </div>
 
             <div className="grid grid-cols-1 gap-4">
               {contents.map((item) => (
-                <Card key={item.id} className="border-none shadow-sm hover:shadow-md transition-shadow group">
+                <Card key={item.id} className="border-none shadow-sm hover:shadow-lg transition-all group overflow-hidden">
                   <CardContent className="p-6">
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                       <div className="flex items-center gap-4 min-w-[300px]">
-                        <div className="h-14 w-14 rounded-2xl bg-indigo-50 flex items-center justify-center shrink-0">
-                          <FileText className="h-7 w-7 text-indigo-600" />
+                        <div className="h-14 w-14 rounded-2xl bg-indigo-50 flex items-center justify-center shrink-0 group-hover:bg-indigo-600 transition-colors">
+                          <FileText className="h-7 w-7 text-indigo-600 group-hover:text-white transition-colors" />
                         </div>
                         <div className="space-y-1">
-                          <h3 className="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">{item.name}</h3>
+                          <Link href={`/teacher/content/${item.id}`} className="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors text-lg decoration-indigo-600 hover:underline underline-offset-4">
+                            {item.name}
+                          </Link>
                           <div className="flex items-center gap-3">
                             <Badge variant="secondary" className="text-[10px] bg-slate-100 text-slate-600 border-none font-bold uppercase">
                               {item.type}
@@ -161,24 +163,29 @@ export default function ContentHubPage() {
                           <p className="text-[10px] font-bold text-slate-400 uppercase">Kiến thức</p>
                         </div>
                         
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="rounded-full">
-                              <MoreVertical className="h-5 w-5 text-slate-400" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="rounded-xl p-2 w-48">
-                            <DropdownMenuItem className="rounded-lg cursor-pointer">
-                              <Eye className="h-4 w-4 mr-2" /> Xem chi tiết
-                            </DropdownMenuItem>
-                            <DropdownMenuItem className="rounded-lg cursor-pointer">
-                              <RefreshCw className="h-4 w-4 mr-2" /> Re-process Tầng 2
-                            </DropdownMenuItem>
-                            <DropdownMenuItem className="rounded-lg cursor-pointer text-destructive">
-                              <Trash2 className="h-4 w-4 mr-2" /> Xóa tài liệu
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        <div className="flex items-center gap-2">
+                          <Button asChild variant="outline" size="icon" className="rounded-full hover:bg-indigo-50 border-indigo-100 text-indigo-600">
+                             <Link href={`/teacher/content/${item.id}`}><Eye className="h-4 w-4" /></Link>
+                          </Button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="rounded-full">
+                                <MoreVertical className="h-5 w-5 text-slate-400" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="rounded-xl p-2 w-52">
+                              <DropdownMenuItem asChild className="rounded-lg cursor-pointer">
+                                <Link href={`/teacher/content/${item.id}`} className="flex items-center"><Eye className="h-4 w-4 mr-2" /> Xem chi tiết</Link>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem className="rounded-lg cursor-pointer">
+                                <RefreshCw className="h-4 w-4 mr-2" /> Re-process Tầng 2
+                              </DropdownMenuItem>
+                              <DropdownMenuItem className="rounded-lg cursor-pointer text-destructive focus:text-destructive">
+                                <Trash2 className="h-4 w-4 mr-2" /> Xóa tài liệu
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
                       </div>
                     </div>
                   </CardContent>
@@ -186,12 +193,15 @@ export default function ContentHubPage() {
               ))}
             </div>
 
-            <div className="mt-8 text-center p-12 border-2 border-dashed border-slate-100 rounded-[32px]">
-              <div className="h-16 w-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                <FileText className="h-8 w-8 text-slate-200" />
+            <div className="mt-8 text-center p-12 border-2 border-dashed border-slate-100 rounded-[40px] bg-slate-50/30">
+              <div className="h-20 w-20 bg-white rounded-[24px] flex items-center justify-center mx-auto mb-4 shadow-sm">
+                <FileText className="h-10 w-10 text-slate-200" />
               </div>
-              <h3 className="font-bold text-slate-400">Bạn đã xem hết kho tài liệu</h3>
-              <p className="text-sm text-slate-300">Nhập thêm tài liệu để làm giàu kho tri thức Kiddio.</p>
+              <h3 className="font-bold text-slate-500 text-xl">Bạn đã xem hết kho tài liệu</h3>
+              <p className="text-sm text-slate-400 mt-1">Nhập thêm tài liệu để làm giàu kho tri thức Kiddio.</p>
+              <Button asChild className="mt-6 rounded-full bg-indigo-600">
+                <Link href="/teacher/ingestion">Nhập nội dung mới ngay</Link>
+              </Button>
             </div>
           </main>
         </SidebarInset>
