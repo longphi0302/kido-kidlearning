@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -13,7 +14,8 @@ import {
   Trophy,
   History,
   FilePlus2,
-  PieChart
+  PieChart,
+  Database
 } from "lucide-react"
 
 import {
@@ -24,9 +26,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarGroupContent
@@ -50,6 +49,7 @@ export function AppSidebar({ role = "student" }: { role?: "student" | "teacher" 
     { title: "Overview", icon: LayoutDashboard, url: "/teacher" },
     { title: "My Classes", icon: Users, url: "/teacher/classes" },
     { title: "Content Hub", icon: Library, url: "/teacher/content" },
+    { title: "Knowledge Base", icon: Database, url: "/teacher/knowledge-base" },
     { title: "New Material", icon: FilePlus2, url: "/teacher/ingestion" },
     { title: "Analytics", icon: PieChart, url: "/teacher/analytics" },
   ]

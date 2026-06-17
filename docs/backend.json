@@ -53,10 +53,21 @@
         "content": { "type": "string" },
         "subject": { "type": "string" },
         "grade": { "type": "integer" },
+        "grade_range": { "type": "array", "items": { "type": "integer" } },
         "difficulty": { "type": "integer" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "source_segment_ids": { "type": "array", "items": { "type": "string" } },
+        "source_excerpt": { "type": "string" },
         "confidence": { "type": "number" },
-        "source_content_id": { "type": "string" },
-        "source_excerpt": { "type": "string" }
+        "review_status": { "type": "string", "enum": ["ai_generated", "teacher_approved", "teacher_edited", "flagged"] },
+        "reviewed_by": { "type": "string" },
+        "reviewed_at": { "type": "string", "format": "date-time" },
+        "source_count": { "type": "integer" },
+        "skill_id": { "type": "string" },
+        "prerequisite_concept_ids": { "type": "array", "items": { "type": "string" } },
+        "related_concept_ids": { "type": "array", "items": { "type": "string" } },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
       }
     }
   },
