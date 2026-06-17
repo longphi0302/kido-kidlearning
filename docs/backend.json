@@ -1,0 +1,105 @@
+
+{
+  "entities": {
+    "RawContent": {
+      "title": "Raw Content",
+      "description": "Unprocessed content from various sources before knowledge extraction.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "source_type": { "type": "string", "enum": ["url", "pdf", "docx", "image", "youtube", "sgk", "homework"] },
+        "subject": { "type": "string" },
+        "grade": { "type": "integer" },
+        "document_name": { "type": "string" },
+        "document_type": { "type": "string" },
+        "uploaded_by": { "type": "string" },
+        "uploaded_at": { "type": "string", "format": "date-time" },
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "segment_id": { "type": "string" },
+              "content": { "type": "string" },
+              "order": { "type": "integer" },
+              "metadata": { "type": "object" }
+            }
+          }
+        },
+        "ingestion_status": { "type": "string", "enum": ["pending", "processing", "completed", "failed"] },
+        "extraction_status": { "type": "string", "enum": ["not_started", "queued", "processing", "completed"] }
+      },
+      "required": ["source_type", "subject", "grade", "document_name"]
+    },
+    "KnowledgeUnit": {
+      "title": "Knowledge Unit",
+      "description": "Structured unit of knowledge extracted from raw content.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["concept", "definition", "example", "formula", "exercise", "skill", "fact", "rule"] },
+        "name": { "type": "string" },
+        "content": { "type": "string" },
+        "subject": { "type": "string" },
+        "grade": { "type": "integer" },
+        "difficulty": { "type": "integer" },
+        "source_content_id": { "type": "string" },
+        "confidence": { "type": "number" },
+        "review_status": { "type": "string", "enum": ["ai_generated", "teacher_approved", "teacher_edited", "flagged"] }
+      }
+    },
+    "Skill": {
+      "title": "Skill",
+      "description": "Measurable academic skill.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "subject": { "type": "string" },
+        "grade": { "type": "integer" },
+        "difficulty": { "type": "integer" },
+        "prerequisite_skills": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "StudentProfile": {
+      "title": "Student Profile",
+      "description": "Comprehensive student brain and learning DNA data.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "dna": {
+          "type": "object",
+          "properties": {
+            "visual": { "type": "number" },
+            "kinesthetic": { "type": "number" },
+            "loves_stories": { "type": "number" },
+            "loves_challenges": { "type": "number" }
+          }
+        },
+        "skill_mastery": { "type": "object" },
+        "preferences": { "type": "object" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["google.com", "password"]
+  },
+  "firestore": {
+    "/raw_contents/{contentId}": {
+      "schema": "RawContent",
+      "description": "Stores incoming raw material for processing."
+    },
+    "/knowledge_units/{unitId}": {
+      "schema": "KnowledgeUnit",
+      "description": "Stores structured atomic units of knowledge."
+    },
+    "/skills/{skillId}": {
+      "schema": "Skill",
+      "description": "Stores defined academic skills."
+    },
+    "/student_profiles/{studentId}": {
+      "schema": "StudentProfile",
+      "description": "Stores individual student learning states."
+    }
+  }
+}
