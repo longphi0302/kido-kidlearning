@@ -137,8 +137,9 @@ export function AppSidebar({ role = "student" }: { role?: "student" | "teacher" 
                     <Settings2 />
                     <span>Cấu hình & Cài đặt</span>
                   </Link>
-                </SidebarMenuItem>
-              </SidebarMenu>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
