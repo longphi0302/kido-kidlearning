@@ -3,7 +3,7 @@
   "entities": {
     "RawContent": {
       "title": "Raw Content",
-      "description": "Unprocessed content from various sources before knowledge extraction.",
+      "description": "Nội dung thô chưa xử lý từ các nguồn (Tầng 1).",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
@@ -11,7 +11,6 @@
         "subject": { "type": "string" },
         "grade": { "type": "integer" },
         "document_name": { "type": "string" },
-        "document_type": { "type": "string" },
         "uploaded_by": { "type": "string" },
         "uploaded_at": { "type": "string", "format": "date-time" },
         "segments": {
@@ -19,10 +18,9 @@
           "items": {
             "type": "object",
             "properties": {
-              "segment_id": { "type": "string" },
               "content": { "type": "string" },
-              "order": { "type": "integer" },
-              "metadata": { "type": "object" }
+              "page_number": { "type": "integer" },
+              "timestamp": { "type": "string" }
             }
           }
         },
@@ -33,7 +31,7 @@
     },
     "KnowledgeUnit": {
       "title": "Knowledge Unit",
-      "description": "Structured unit of knowledge extracted from raw content.",
+      "description": "Đơn vị kiến thức có cấu trúc được trích xuất (Tầng 2).",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
@@ -43,41 +41,25 @@
         "subject": { "type": "string" },
         "grade": { "type": "integer" },
         "difficulty": { "type": "integer" },
-        "source_content_id": { "type": "string" },
         "confidence": { "type": "number" },
-        "review_status": { "type": "string", "enum": ["ai_generated", "teacher_approved", "teacher_edited", "flagged"] }
+        "source_content_id": { "type": "string" }
       }
     },
-    "Skill": {
-      "title": "Skill",
-      "description": "Measurable academic skill.",
+    "StudentBrain": {
+      "title": "Student Brain",
+      "description": "Dữ liệu mastery và DNA học tập của học sinh (Tầng 4).",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "subject": { "type": "string" },
-        "grade": { "type": "integer" },
-        "difficulty": { "type": "integer" },
-        "prerequisite_skills": { "type": "array", "items": { "type": "string" } }
-      }
-    },
-    "StudentProfile": {
-      "title": "Student Profile",
-      "description": "Comprehensive student brain and learning DNA data.",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
+        "student_id": { "type": "string" },
+        "skill_mastery": { "type": "object" },
         "dna": {
           "type": "object",
           "properties": {
             "visual": { "type": "number" },
-            "kinesthetic": { "type": "number" },
             "loves_stories": { "type": "number" },
             "loves_challenges": { "type": "number" }
           }
-        },
-        "skill_mastery": { "type": "object" },
-        "preferences": { "type": "object" }
+        }
       }
     }
   },
@@ -87,19 +69,15 @@
   "firestore": {
     "/raw_contents/{contentId}": {
       "schema": "RawContent",
-      "description": "Stores incoming raw material for processing."
+      "description": "Lưu trữ tài liệu thô."
     },
     "/knowledge_units/{unitId}": {
       "schema": "KnowledgeUnit",
-      "description": "Stores structured atomic units of knowledge."
+      "description": "Kho đơn vị kiến thức AI trích xuất."
     },
-    "/skills/{skillId}": {
-      "schema": "Skill",
-      "description": "Stores defined academic skills."
-    },
-    "/student_profiles/{studentId}": {
-      "schema": "StudentProfile",
-      "description": "Stores individual student learning states."
+    "/student_brains/{studentId}": {
+      "schema": "StudentBrain",
+      "description": "Hồ sơ học tập cá nhân hóa."
     }
   }
 }
