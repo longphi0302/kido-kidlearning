@@ -23,7 +23,8 @@ import {
   Cpu,
   TrendingUp,
   Activity,
-  MessageCircle
+  MessageCircle,
+  Globe
 } from "lucide-react"
 
 import {
@@ -55,11 +56,11 @@ export function AppSidebar({ role = "student" }: { role?: "student" | "teacher" 
 
   const teacherItems = [
     { title: "Tổng quan", icon: LayoutDashboard, url: "/teacher" },
-    { title: "Lớp học", icon: Users, url: "/teacher/classes" },
-    { title: "Pipeline Ingestion", icon: FilePlus2, url: "/teacher/ingestion" },
-    { title: "Quản lý Raw Content", icon: Library, url: "/teacher/content" },
+    { title: "Nhập liệu & Crawl (T1)", icon: Globe, url: "/teacher/ingestion" },
+    { title: "Quản lý Tài liệu", icon: Library, url: "/teacher/content" },
     { title: "Kho tri thức (T2)", icon: Database, url: "/teacher/knowledge-base" },
     { title: "Bản đồ kỹ năng (T3)", icon: Network, url: "/teacher/skill-graph" },
+    { title: "Lớp học", icon: Users, url: "/teacher/classes" },
     { title: "Báo cáo & Phân tích", icon: PieChart, url: "/teacher/analytics" },
     { title: "Soạn giáo án AI", icon: FilePlus2, url: "/teacher/lesson-planner" },
   ]
@@ -136,9 +137,8 @@ export function AppSidebar({ role = "student" }: { role?: "student" | "teacher" 
                     <Settings2 />
                     <span>Cấu hình & Cài đặt</span>
                   </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
+                </SidebarMenuItem>
+              </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>

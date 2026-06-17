@@ -5,12 +5,14 @@ import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Users, Library, FilePlus2, PieChart, Plus, ArrowUpRight, MessageSquareCode, Database, Network, ChevronRight } from 'lucide-react'
+import { Users, Library, FilePlus2, PieChart, Plus, ArrowUpRight, MessageSquareCode, Database, Network, ChevronRight, Globe, Zap, Search } from 'lucide-react'
 import { StateWrapper } from '@/components/shared/StateWrapper'
 import Link from 'next/link'
+import { Input } from '@/components/ui/input'
 
 export function TeacherDashboard() {
   const [loading, setLoading] = useState(true)
+  const [quickUrl, setQuickUrl] = useState('')
 
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 800)
@@ -25,26 +27,56 @@ export function TeacherDashboard() {
   ]
 
   return (
-    <div className="p-6 lg:p-10 space-y-8">
+    <div className="p-6 lg:p-10 space-y-8 max-w-7xl mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-headline font-bold text-indigo-900">Bàn quản trị Giáo viên</h1>
-          <p className="text-slate-500 mt-1">Giám sát pipeline dữ liệu và quản lý tiến độ lớp học.</p>
+          <p className="text-slate-500 mt-1">Giám sát pipeline dữ liệu từ Nguồn thô đến Nội dung học tập.</p>
         </div>
         <div className="flex gap-2">
           <Button asChild variant="outline" className="rounded-full border-indigo-100 text-indigo-600">
             <Link href="/teacher/analytics"><PieChart className="mr-2 h-4 w-4" /> Báo cáo</Link>
           </Button>
           <Button asChild className="rounded-full px-6 bg-indigo-600 hover:bg-indigo-700 h-12 shadow-lg shadow-indigo-100">
-            <Link href="/teacher/ingestion"><Plus className="mr-2 h-5 w-5" /> Nhập liệu mới</Link>
+            <Link href="/teacher/ingestion"><Plus className="mr-2 h-5 w-5" /> Nhập liệu & Crawl</Link>
           </Button>
         </div>
       </div>
 
       <StateWrapper state={loading ? 'loading' : 'loaded'}>
+        {/* Quick URL Crawl Widget */}
+        <Card className="border-none shadow-xl bg-gradient-to-r from-indigo-600 to-indigo-800 text-white overflow-hidden relative mb-8">
+          <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
+            <Globe className="h-48 w-48" />
+          </div>
+          <CardContent className="p-8 relative z-10">
+            <div className="flex flex-col md:flex-row items-center gap-6">
+              <div className="space-y-2 flex-1">
+                <Badge className="bg-white/20 text-white border-none uppercase text-[10px] tracking-widest font-bold">Tầng 1 — Ingestion</Badge>
+                <h2 className="text-2xl font-headline font-bold">Crawl dữ liệu từ Website</h2>
+                <p className="text-indigo-100 text-sm max-w-md">Nhập URL bài giảng hoặc tài liệu online để AI tự động trích xuất kiến thức học tập.</p>
+              </div>
+              <div className="w-full md:w-auto flex-1 flex gap-2">
+                <div className="relative flex-1">
+                  <Globe className="absolute left-3 top-3 h-5 w-5 text-indigo-300" />
+                  <Input 
+                    placeholder="Dán link bài học vào đây... (https://...)" 
+                    className="pl-10 h-12 bg-white/10 border-white/20 text-white placeholder:text-indigo-200 rounded-xl focus:ring-white/30"
+                    value={quickUrl}
+                    onChange={(e) => setQuickUrl(e.target.value)}
+                  />
+                </div>
+                <Button asChild className="h-12 bg-white text-indigo-600 hover:bg-indigo-50 rounded-xl font-bold px-6 shrink-0">
+                  <Link href={`/teacher/ingestion?url=${encodeURIComponent(quickUrl)}`}>Bắt đầu Crawl</Link>
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {stats.map((stat, i) => (
-            <Card key={i} className="border-none shadow-sm shadow-indigo-100 group hover:shadow-md transition-shadow">
+            <Card key={i} className="border-none shadow-sm shadow-indigo-100 group hover:shadow-md transition-shadow bg-white">
               <CardHeader className="pb-2">
                 <CardDescription className="text-xs font-bold uppercase tracking-wider">{stat.label}</CardDescription>
                 <CardTitle className="text-3xl font-headline">{stat.value}</CardTitle>
@@ -62,7 +94,7 @@ export function TeacherDashboard() {
           <div className="lg:col-span-2 space-y-6">
             <h2 className="text-xl font-headline font-bold text-slate-800 px-1">Pipeline & Kho tri thức</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Card className="border-none shadow-sm hover:shadow-md transition-all group overflow-hidden">
+              <Card className="border-none shadow-sm hover:shadow-md transition-all group overflow-hidden bg-white">
                  <CardContent className="p-0">
                     <div className="p-6 space-y-4">
                        <div className="h-12 w-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
@@ -79,7 +111,7 @@ export function TeacherDashboard() {
                  </CardContent>
               </Card>
 
-              <Card className="border-none shadow-sm hover:shadow-md transition-all group overflow-hidden">
+              <Card className="border-none shadow-sm hover:shadow-md transition-all group overflow-hidden bg-white">
                  <CardContent className="p-0">
                     <div className="p-6 space-y-4">
                        <div className="h-12 w-12 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600">
