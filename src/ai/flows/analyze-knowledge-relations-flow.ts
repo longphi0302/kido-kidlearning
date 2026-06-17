@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -59,7 +58,7 @@ Chỉ trả về các quan hệ có độ tin cậy (confidence) > 0.7.
 });
 
 export async function analyzeKnowledgeRelations(input: AnalyzeRelationsInput): Promise<AnalyzeRelationsOutput> {
-  const { output } = await analyzeRelationsPrompt(input, { model: 'googleai/gemini-1.5-pro' });
+  const { output } = await analyzeRelationsPrompt(input, { model: 'googleai/gemini-2.5-flash' });
   if (!output) return { edges: [] };
   return output;
 }

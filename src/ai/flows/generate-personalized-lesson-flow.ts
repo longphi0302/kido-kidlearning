@@ -103,7 +103,7 @@ export const generatePersonalizedLessonFlow = ai.defineFlow(
     outputSchema: GenerateLessonOutputSchema,
   },
   async (input) => {
-    const { output } = await lessonPrompt(input, { model: 'googleai/gemini-1.5-pro' });
+    const { output } = await lessonPrompt(input, { model: 'googleai/gemini-2.5-flash' });
     if (!output) throw new Error('AI không thể tạo bài học.');
     return {
       ...output,

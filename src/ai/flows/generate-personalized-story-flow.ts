@@ -71,7 +71,7 @@ export const generatePersonalizedStoryFlow = ai.defineFlow(
     outputSchema: GenerateStoryOutputSchema,
   },
   async (input) => {
-    const { output } = await storyPrompt(input, { model: 'googleai/gemini-1.5-pro' });
+    const { output } = await storyPrompt(input, { model: 'googleai/gemini-2.5-flash' });
     if (!output) throw new Error('AI không thể sáng tác truyện.');
     return {
       ...output,

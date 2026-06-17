@@ -90,7 +90,7 @@ const generateLessonPlanFlow = ai.defineFlow(
     outputSchema: GenerateLessonPlanOutputSchema,
   },
   async (input) => {
-    const { output } = await lessonPlanPrompt(input, { model: 'googleai/gemini-1.5-pro-flash' }); // Explicitly using gemini-1.5-pro-flash as it's often better for structured output than default gemini-2.5-flash.
+    const { output } = await lessonPlanPrompt(input, { model: 'googleai/gemini-2.5-flash' });
     if (!output) {
       throw new Error('AI failed to generate a lesson plan.');
     }

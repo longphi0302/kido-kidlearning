@@ -100,7 +100,7 @@ export const generateAdaptiveQuizFlow = ai.defineFlow(
     outputSchema: GenerateQuizOutputSchema,
   },
   async (input) => {
-    const { output } = await quizPrompt(input, { model: 'googleai/gemini-1.5-pro' });
+    const { output } = await quizPrompt(input, { model: 'googleai/gemini-2.5-flash' });
     if (!output) throw new Error('AI không thể tạo Quiz.');
     return {
       ...output,

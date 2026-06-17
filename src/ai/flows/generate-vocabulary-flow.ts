@@ -60,7 +60,7 @@ export const generateVocabularyFlow = ai.defineFlow(
     outputSchema: GenerateVocabOutputSchema,
   },
   async (input) => {
-    const { output } = await vocabPrompt(input, { model: 'googleai/gemini-1.5-pro' });
+    const { output } = await vocabPrompt(input, { model: 'googleai/gemini-2.5-flash' });
     if (!output) throw new Error('AI không thể trích xuất từ vựng.');
     return output;
   }

@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -75,7 +74,7 @@ YÊU CẦU:
 });
 
 export async function extractKnowledge(input: ExtractKnowledgeInput): Promise<ExtractKnowledgeOutput> {
-  const { output } = await extractPrompt(input, { model: 'googleai/gemini-1.5-pro' });
+  const { output } = await extractPrompt(input, { model: 'googleai/gemini-2.5-flash' });
   if (!output) throw new Error('AI failed to extract knowledge.');
   return output;
 }
