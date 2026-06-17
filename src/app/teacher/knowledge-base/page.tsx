@@ -26,9 +26,11 @@ import {
   FileQuestion,
   Wrench,
   Info,
-  Scale
+  Scale,
+  Eye
 } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import Link from 'next/link'
 
 type KnowledgeType = 'concept' | 'definition' | 'example' | 'formula' | 'exercise' | 'skill' | 'fact' | 'rule';
 
@@ -156,7 +158,9 @@ export default function KnowledgeBasePage() {
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
-                                <h3 className="font-bold text-slate-900 text-lg">{unit.name}</h3>
+                                <Link href={`/teacher/knowledge-base/${unit.id}`} className="font-bold text-slate-900 text-lg hover:text-indigo-600 transition-colors">
+                                  {unit.name}
+                                </Link>
                                 {unit.status === 'teacher_approved' && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
                                 {unit.status === 'flagged' && <Flag className="h-4 w-4 text-rose-500" />}
                               </div>
@@ -168,7 +172,7 @@ export default function KnowledgeBasePage() {
                             </div>
                           </div>
                           
-                          <p className="text-slate-700 leading-relaxed text-base bg-slate-50 p-4 rounded-xl border border-slate-100">
+                          <p className="text-slate-700 leading-relaxed text-base bg-slate-50 p-4 rounded-xl border border-slate-100 line-clamp-2">
                             {unit.content}
                           </p>
                           
@@ -184,11 +188,15 @@ export default function KnowledgeBasePage() {
                         </div>
 
                         <div className="flex md:flex-col justify-end gap-2 border-t md:border-t-0 md:border-l pt-4 md:pt-0 md:pl-6 border-slate-100 min-w-[140px]">
-                          <Button className="rounded-full bg-emerald-600 hover:bg-emerald-700 h-10 px-4 font-bold text-xs" size="sm">
-                            <CheckCircle2 className="h-4 w-4 mr-2" /> Phê duyệt
+                          <Button asChild className="rounded-full bg-emerald-600 hover:bg-emerald-700 h-10 px-4 font-bold text-xs">
+                            <Link href={`/teacher/knowledge-base/${unit.id}`}>
+                              <Eye className="h-4 w-4 mr-2" /> Xem & Duyệt
+                            </Link>
                           </Button>
-                          <Button variant="outline" className="rounded-full h-10 px-4 font-bold text-xs border-slate-200" size="sm">
-                            <Edit3 className="h-4 w-4 mr-2" /> Chỉnh sửa
+                          <Button variant="outline" asChild className="rounded-full h-10 px-4 font-bold text-xs border-slate-200">
+                            <Link href={`/teacher/knowledge-base/${unit.id}`}>
+                              <Edit3 className="h-4 w-4 mr-2" /> Chỉnh sửa
+                            </Link>
                           </Button>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
