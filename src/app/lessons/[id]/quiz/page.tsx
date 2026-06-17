@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, use } from 'react'
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/AppSidebar"
 import { Button } from '@/components/ui/button'
@@ -25,7 +25,10 @@ import Link from 'next/link'
 import { toast } from '@/hooks/use-toast'
 import { Badge } from '@/components/ui/badge'
 
-export default function QuizPage({ params }: { params: { id: string } }) {
+export default function QuizPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params);
+  const lessonId = resolvedParams.id;
+
   const [quiz, setQuiz] = useState<GenerateQuizOutput | null>(null)
   const [loading, setLoading] = useState(true)
   const [currentIdx, setCurrentIdx] = useState(0)
@@ -37,8 +40,6 @@ export default function QuizPage({ params }: { params: { id: string } }) {
   useEffect(() => {
     async function loadQuiz() {
       try {
-        // Tích hợp đầy đủ pipeline:
-        // Đọc T3 (Skill), T4 (Brain) để gọi T5 (Generator)
         const data = await generateAdaptiveQuizFlow({
           skillIds: ["skill_045"],
           studentId: "student_001",
