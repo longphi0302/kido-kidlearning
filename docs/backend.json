@@ -3,7 +3,7 @@
   "entities": {
     "RawContent": {
       "title": "Raw Content",
-      "description": "Nội dung thô chưa xử lý từ các nguồn (Tầng 1).",
+      "description": "Nội dung thô đã chuẩn hóa từ nhiều nguồn khác nhau (Tầng 1).",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
@@ -11,21 +11,34 @@
         "subject": { "type": "string" },
         "grade": { "type": "integer" },
         "document_name": { "type": "string" },
+        "document_type": { "type": "string", "enum": ["textbook", "exercise", "teacher_material", "exam", "homework"] },
         "uploaded_by": { "type": "string" },
         "uploaded_at": { "type": "string", "format": "date-time" },
+        "source_url": { "type": "string" },
         "segments": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
+              "segment_id": { "type": "string" },
+              "order": { "type": "integer" },
+              "heading_level": { "type": "integer" },
+              "heading_text": { "type": "string" },
               "content": { "type": "string" },
               "page_number": { "type": "integer" },
-              "timestamp": { "type": "string" }
+              "timestamp_start": { "type": "string" },
+              "timestamp_end": { "type": "string" },
+              "ocr_confidence": { "type": "number" },
+              "is_exercise_section": { "type": "boolean" }
             }
           }
         },
         "ingestion_status": { "type": "string", "enum": ["pending", "processing", "completed", "failed"] },
-        "extraction_status": { "type": "string", "enum": ["not_started", "queued", "processing", "completed"] }
+        "ingestion_error": { "type": "string" },
+        "word_count": { "type": "integer" },
+        "segment_count": { "type": "integer" },
+        "extraction_status": { "type": "string", "enum": ["not_started", "queued", "processing", "completed"] },
+        "knowledge_unit_count": { "type": "integer" }
       },
       "required": ["source_type", "subject", "grade", "document_name"]
     },
@@ -42,24 +55,8 @@
         "grade": { "type": "integer" },
         "difficulty": { "type": "integer" },
         "confidence": { "type": "number" },
-        "source_content_id": { "type": "string" }
-      }
-    },
-    "StudentBrain": {
-      "title": "Student Brain",
-      "description": "Dữ liệu mastery và DNA học tập của học sinh (Tầng 4).",
-      "type": "object",
-      "properties": {
-        "student_id": { "type": "string" },
-        "skill_mastery": { "type": "object" },
-        "dna": {
-          "type": "object",
-          "properties": {
-            "visual": { "type": "number" },
-            "loves_stories": { "type": "number" },
-            "loves_challenges": { "type": "number" }
-          }
-        }
+        "source_content_id": { "type": "string" },
+        "source_excerpt": { "type": "string" }
       }
     }
   },
@@ -69,15 +66,11 @@
   "firestore": {
     "/raw_contents/{contentId}": {
       "schema": "RawContent",
-      "description": "Lưu trữ tài liệu thô."
+      "description": "Kho lưu trữ tài liệu thô đã chuẩn hóa."
     },
     "/knowledge_units/{unitId}": {
       "schema": "KnowledgeUnit",
       "description": "Kho đơn vị kiến thức AI trích xuất."
-    },
-    "/student_brains/{studentId}": {
-      "schema": "StudentBrain",
-      "description": "Hồ sơ học tập cá nhân hóa."
     }
   }
 }
